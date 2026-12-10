@@ -521,6 +521,259 @@
   }
 
   /* =========================================
+     Report card modal
+     ========================================= */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: var(--space-sm);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.visible {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalFadeIn 0.25s ease;
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--pink-dark);
+    margin: 0;
+  }
+
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--gray-600);
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    width: auto;
+  }
+
+  .modal-close:hover {
+    background: var(--gray-100);
+    color: var(--gray-800);
+  }
+
+  .modal-body {
+    padding: var(--space-lg);
+  }
+
+  .report-card {
+    border: 2px solid var(--pink-dark);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    background: var(--white);
+  }
+
+  .report-header {
+    text-align: center;
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 3px solid var(--pink);
+  }
+
+  .report-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--pink-dark);
+    margin: 0 0 var(--space-xs);
+  }
+
+  .report-subtitle {
+    color: var(--gray-600);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .report-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+  }
+
+  .report-field {
+    background: var(--pink-light);
+    border-radius: var(--radius-md);
+    padding: var(--space-sm);
+  }
+
+  .report-field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--pink-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .report-field-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+  }
+
+  .report-grade {
+    text-align: center;
+    margin-bottom: var(--space-md);
+  }
+
+  .grade-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--pink);
+    color: var(--white);
+    font-size: 1.75rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(216, 27, 96, 0.35);
+  }
+
+  .report-remarks {
+    background: var(--amber-light);
+    border-left: 5px solid var(--amber);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 18px;
+    margin-bottom: var(--space-md);
+  }
+
+  .report-remarks-title {
+    font-weight: 700;
+    color: #b45309;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .report-remarks-text {
+    color: var(--gray-600);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .report-questions {
+    margin-bottom: var(--space-md);
+  }
+
+  .report-questions-title {
+    font-weight: 700;
+    color: var(--pink-dark);
+    margin-bottom: var(--space-sm);
+    font-size: 1rem;
+  }
+
+  .report-question {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-200);
+    font-size: 0.95rem;
+  }
+
+  .report-question:last-child {
+    border-bottom: none;
+  }
+
+  .report-question-label {
+    color: var(--gray-600);
+  }
+
+  .report-question-value {
+    font-weight: 700;
+    color: var(--gray-800);
+  }
+
+  .report-footer {
+    text-align: center;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--gray-200);
+    font-size: 0.85rem;
+    color: var(--gray-600);
+  }
+
+  .modal-footer {
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  /* Print styles for report card */
+  @media print {
+    body * {
+      visibility: hidden !important;
+    }
+    .report-card, .report-card * {
+      visibility: visible !important;
+    }
+    .report-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      border: none;
+      box-shadow: none;
+      background: var(--white);
+    }
+    .modal-overlay, .modal-header, .modal-footer, .btn-download, .modal-close {
+      display: none !important;
+    }
+    .modal {
+      max-height: none;
+      overflow: visible;
+      box-shadow: none;
+    }
+    body {
+      background: var(--white) !important;
+    }
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+  }
+
+  /* =========================================
      Loader / overlay
      ========================================= */
   .loading-overlay {
@@ -605,6 +858,17 @@
     th, td {
       padding: 10px 12px;
       font-size: 0.9rem;
+    }
+    .report-card {
+      padding: var(--space-md);
+    }
+    .report-title {
+      font-size: 1.25rem;
+    }
+    .grade-circle {
+      width: 56px;
+      height: 56px;
+      font-size: 1.5rem;
     }
   }
 
@@ -759,7 +1023,7 @@ Q5: The largest planet is Jupiter.</textarea>
         </div>
 
         <div class="btn-group">
-          <button class="btn-primary btn-download" onclick="downloadReport()" type="button">Download Report Card</button>
+          <button class="btn-primary btn-download" onclick="openReportModal()" type="button">Download Report Card</button>
           <button class="btn-outline btn-back" onclick="showPage('page-teacher')" type="button">Check Another Copy</button>
         </div>
       </div>
@@ -801,10 +1065,10 @@ Q5: The largest planet is Jupiter.</textarea>
           <table aria-label="Student list">
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Roll No</th>
-                <th>Class</th>
-                <th>Subject</th>
+                <th scope="col">Name</th>
+                <th scope="col">Roll No</th>
+                <th scope="col">Class</th>
+                <th scope="col">Subject</th>
               </tr>
             </thead>
             <tbody>
@@ -846,6 +1110,67 @@ Q5: The largest planet is Jupiter.</textarea>
         </div>
       </div>
     </section>
+
+    <!-- REPORT CARD MODAL -->
+    <div class="modal-overlay" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="report-title">Report Card</h2>
+          <button class="modal-close" onclick="closeReportModal()" aria-label="Close report card">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="report-card">
+            <div class="report-header">
+              <h1 class="report-title">AI Copy Checker</h1>
+              <p class="report-subtitle">Student Report Card</p>
+            </div>
+
+            <div class="report-meta">
+              <div class="report-field">
+                <span class="report-field-label">Student Name</span>
+                <span class="report-field-value" id="rc-student">Riya Sharma</span>
+              </div>
+              <div class="report-field">
+                <span class="report-field-label">Roll No</span>
+                <span class="report-field-value" id="rc-roll">1024</span>
+              </div>
+              <div class="report-field">
+                <span class="report-field-label">Subject</span>
+                <span class="report-field-value" id="rc-subject">Mathematics</span>
+              </div>
+              <div class="report-field">
+                <span class="report-field-label">Total Marks</span>
+                <span class="report-field-value" id="rc-total">10</span>
+              </div>
+            </div>
+
+            <div class="report-grade">
+              <div class="grade-circle" id="rc-grade">B</div>
+            </div>
+
+            <div class="report-remarks">
+              <div class="report-remarks-title" aria-hidden="true">📝 Teacher Remarks</div>
+              <div class="report-remarks-text" id="rc-remarks">Good effort! You answered most questions correctly. Please review Question 2 and Question 4 carefully.</div>
+            </div>
+
+            <div class="report-questions">
+              <div class="report-questions-title">Question-wise Marks</div>
+              <div id="rc-questions">
+                <!-- Questions injected by JS -->
+              </div>
+            </div>
+
+            <div class="report-footer">
+              Generated by AI Copy Checker &bull; Smart answer sheet evaluation for schools
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary btn-download" onclick="window.print()" type="button">Print Report Card</button>
+          <button class="btn-outline btn-back" onclick="closeReportModal()" type="button">Close</button>
+        </div>
+      </div>
+    </div>
 
   </div>
 
@@ -1025,7 +1350,58 @@ Q5: The largest planet is Jupiter.</textarea>
   });
 
   // =========================================
-  // Download report card (demo)
+  // Report card modal
+  // =========================================
+  function openReportModal() {
+    // Fill report card with current result data
+    document.getElementById('rc-student').textContent = demoResult.student;
+    document.getElementById('rc-roll').textContent = demoResult.roll;
+    document.getElementById('rc-subject').textContent = demoResult.subject;
+    document.getElementById('rc-total').textContent = demoResult.total;
+    document.getElementById('rc-grade').textContent = demoResult.grade;
+    document.getElementById('rc-remarks').textContent = demoResult.feedback;
+
+    // Render questions in report card
+    const rcQuestions = document.getElementById('rc-questions');
+    rcQuestions.innerHTML = demoResult.questions.map(q => {
+      return `
+        <div class="report-question">
+          <span class="report-question-label">${q.q}</span>
+          <span class="report-question-value">${q.obtained} / ${q.marks}</span>
+        </div>
+      `;
+    }).join('');
+
+    // Show modal
+    const modal = document.getElementById('report-modal');
+    modal.classList.add('visible');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeReportModal() {
+    const modal = document.getElementById('report-modal');
+    modal.classList.remove('visible');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  // Close modal when clicking outside
+  document.getElementById('report-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeReportModal();
+    }
+  });
+
+  // Close modal with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeReportModal();
+    }
+  });
+
+  // =========================================
+  // Download report card (demo text file)
   // =========================================
   function downloadReport() {
     const content = `
