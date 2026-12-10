@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Copy Checker</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #fff0f5 0%, #ffe4f1 100%);
+    min-height: 100vh;
+    color: #333;
+    line-height: 1.6;
+  }
+
+  .app {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 20px 0;
+  }
+
+  .logo {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #d81b60;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .tagline {
+    color: #888;
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 32px 24px;
+    box-shadow: 0 10px 30px rgba(216, 27, 96, 0.12);
+    margin-bottom: 30px;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    color: #d81b60;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background: #d81b60;
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #c2185b;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(216, 27, 96, 0.3);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #d81b60;
+    border: 2px solid #d81b60;
+  }
+
+  .btn-outline:hover {
+    background: #fce4ec;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #555;
+    font-size: 0.95rem;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 1rem;
+    background: #fafafa;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #d81b60;
+  }
+
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-family: inherit;
+  }
+
+  .upload-box {
+    border: 2px dashed #d81b60;
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    background: #fce4ec;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .upload-box:hover {
+    background: #f8bbd0;
+    border-color: #c2185b;
+  }
+
+  .upload-box input[type="file"] {
+    display: none;
+  }
+
+  .upload-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .file-name {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 8px;
+  }
+
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .score-badge {
+    background: #d81b60;
+    color: #fff;
+    padding: 16px 24px;
+    border-radius: 20px;
+    font-size: 2.5rem;
+    font-weight: 800;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .grade-badge {
+    background: #fff;
+    border: 3px solid #d81b60;
+    color: #d81b60;
+    padding: 16px 24px;
+    border-radius: 20px;
+    font-size: 2.5rem;
+    font-weight: 800;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .meta-info {
+    background: #fce4ec;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .meta-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .meta-label {
+    color: #888;
+  }
+
+  .meta-value {
+    font-weight: 700;
+    color: #333;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #d81b60;
+    margin: 24px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #fce4ec;
+  }
+
+  .question-item {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .question-label {
+    font-weight: 700;
+    color: #333;
+  }
+
+  .question-marks {
+    font-size: 0.9rem;
+    color: #666;
+  }
+
+  .mistake {
+    color: #d32f2f;
+    font-size: 0.9rem;
+    margin-top: 6px;
+    display: block;
+  }
+
+  .correct {
+    color: #388e3c;
+    font-size: 0.9rem;
+    margin-top: 6px;
+    display: block;
+  }
+
+  .feedback-box {
+    background: #fff8e1;
+    border-left: 5px solid #fbc02d;
+    border-radius: 0 12px 12px 0;
+    padding: 18px;
+    margin-top: 24px;
+  }
+
+  .feedback-title {
+    font-weight: 700;
+    color: #f57f17;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .feedback-text {
+    color: #555;
+    font-size: 0.95rem;
+  }
+
+  .back-btn {
+    margin-top: 30px;
+    background: #9e9e9e;
+    color: #fff;
+  }
+
+  .back-btn:hover {
+    background: #757575;
+  }
+
+  .download-btn {
+    margin-top: 16px;
+    background: #4caf50;
+    color: #fff;
+  }
+
+  .download-btn:hover {
+    background: #43a047;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .loader {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    gap: 12px;
+  }
+
+  .loading-text {
+    color: #d81b60;
+    font-weight: 700;
+  }
+
+  @media (max-width: 480px) {
+    .app {
+      padding: 16px;
+    }
+    .card {
+      padding: 24px 16px;
+    }
+    .score-badge, .grade-badge {
+      font-size: 2rem;
+      padding: 12px 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loader">
+  <div class="loader"></div>
+  <div class="loading-text">Checking copy...</div>
+</div>
+
+<div class="app">
+
+  <!-- PAGE 1: HOME -->
+  <section id="page-home" class="page">
+    <header>
+      <div class="logo">AI Copy Checker</div>
+      <div class="tagline">Smart answer sheet evaluation for schools</div>
+    </header>
+
+    <div class="card">
+      <h2>Get Started</h2>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="showPage('page-teacher')">Teacher Login</button>
+        <button class="btn-outline" onclick="showPage('page-student')">Student View</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: TEACHER -->
+  <section id="page-teacher" class="page hidden">
+    <header>
+      <button class="btn-outline" style="width:auto; padding:8px 16px; font-size:0.9rem;" onclick="showPage('page-home')">← Back</button>
+      <div class="logo" style="margin:0 auto;">Teacher Panel</div>
+    </header>
+
+    <div class="card">
+      <h2>Check Student Copy</h2>
+
+      <form id="teacher-form">
+        <div class="form-group">
+          <label for="student-name">Student Name</label>
+          <input type="text" id="student-name" value="Riya Sharma" required>
+        </div>
+
+        <div class="form-group">
+          <label for="roll-no">Roll No</label>
+          <input type="text" id="roll-no" value="1024" required>
+        </div>
+
+        <div class="form-group">
+          <label for="subject">Subject</label>
+          <select id="subject">
+            <option value="Mathematics">Mathematics</option>
+            <option value="Science">Science</option>
+            <option value="English">English</option>
+            <option value="Social Studies">Social Studies</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="answer-key">Answer Key</label>
+          <textarea id="answer-key" required placeholder="Enter the correct answers here...">Q1: The capital of France is Paris.
+Q2: 2 + 2 = 4
+Q3: Water boils at 100°C at sea level.
+Q4: Photosynthesis converts light energy into chemical energy.
+Q5: The largest planet is Jupiter.</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="copy-photo">Upload Copy Photo</label>
+          <div class="upload-box" onclick="document.getElementById('copy-photo').click()">
+            <span class="upload-icon">📷</span>
+            <span>Tap to upload student's answer sheet photo</span>
+            <input type="file" id="copy-photo" accept="image/*">
+            <div class="file-name" id="file-name">No file chosen</div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="check-btn">Check Copy</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PAGE 3: RESULT -->
+  <section id="page-result" class="page hidden">
+    <header>
+      <button class="btn-outline" style="width:auto; padding:8px 16px; font-size:0.9rem;" onclick="showPage('page-teacher')">← Back</button>
+      <div class="logo" style="margin:0 auto;">Result</div>
+    </header>
+
+    <div class="card">
+      <div class="result-header">
+        <div class="score-badge" id="total-marks">10</div>
+        <div class="grade-badge" id="grade-badge">B</div>
+      </div>
+
+      <div class="meta-info">
+        <div class="meta-row">
+          <span class="meta-label">Student</span>
+          <span class="meta-value" id="res-student">Riya Sharma</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Roll No</span>
+          <span class="meta-value" id="res-roll">1024</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Subject</span>
+          <span class="meta-value" id="res-subject">Mathematics</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Obtained</span>
+          <span class="meta-value" id="res-obtained">7</span>
+        </div>
+      </div>
+
+      <div class="section-title">Question-wise Marks</div>
+      <div id="questions-list">
+        <!-- Questions injected by JS -->
+      </div>
+
+      <div class="feedback-box">
+        <div class="feedback-title">💬 Teacher Feedback</div>
+        <div class="feedback-text" id="feedback-text">Good effort! You answered most questions correctly. Please review Question 2 and Question 4 carefully.</div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary download-btn" onclick="downloadReport()">Download Report Card</button>
+        <button class="btn-outline back-btn" onclick="showPage('page-teacher')">Check Another Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: STUDENT VIEW (simple placeholder) -->
+  <section id="page-student" class="page hidden">
+    <header>
+      <button class="btn-outline" style="width:auto; padding:8px 16px; font-size:0.9rem;" onclick="showPage('page-home')">← Back</button>
+      <div class="logo" style="margin:0 auto;">Student View</div>
+    </header>
+
+    <div class="card">
+      <h2>Welcome, Student</h2>
+      <p style="text-align:center; color:#666; margin-bottom:24px;">Ask your teacher to check your copy. Your results will appear here once evaluated.</p>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="showPage('page-home')">Go Home</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Demo result data (simulates AI checking)
+  const demoResult = {
+    student: "Riya Sharma",
+    roll: "1024",
+    subject: "Mathematics",
+    total: 10,
+    obtained: 7,
+    grade: "B",
+    feedback: "Good effort! You answered most questions correctly. Please review Question 2 and Question 4 carefully.",
+    questions: [
+      { q: "Q1", text: "The capital of France is Paris.", marks: 2, obtained: 2, status: "correct" },
+      { q: "Q2", text: "2 + 2 = 5", marks: 2, obtained: 0, status: "mistake", mistake: "Correct answer is 4" },
+      { q: "Q3", text: "Water boils at 100°C at sea level.", marks: 2, obtained: 2, status: "correct" },
+      { q: "Q4", text: "Photosynthesis occurs in mitochondria.", marks: 2, obtained: 1, status: "mistake", mistake: "Correct answer: chloroplasts" },
+      { q: "Q5", text: "The largest planet is Jupiter.", marks: 2, obtained: 2, status: "correct" }
+    ]
+  };
+
+  function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.getElementById(pageId).classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  // File name display
+  document.getElementById('copy-photo').addEventListener('change', function(e) {
+    const nameEl = document.getElementById('file-name');
+    if (e.target.files.length > 0) {
+      nameEl.textContent = e.target.files[0].name;
+    } else {
+      nameEl.textContent = "No file chosen";
+    }
+  });
+
+  // Handle form submission
+  document.getElementById('teacher-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('check-btn');
+    const originalText = btn.textContent;
+    btn.textContent = "Checking...";
+    btn.disabled = true;
+
+    const loader = document.getElementById('loader');
+    loader.style.display = 'flex';
+
+    // Simulate AI processing delay
+    setTimeout(() => {
+      loader.style.display = 'none';
+
+      // Fill result page with demo data
+      document.getElementById('res-student').textContent = demoResult.student;
+      document.getElementById('res-roll').textContent = demoResult.roll;
+      document.getElementById('res-subject').textContent = demoResult.subject;
+      document.getElementById('res-obtained').textContent = demoResult.obtained;
+      document.getElementById('total-marks').textContent = demoResult.obtained + " / " + demoResult.total;
+      document.getElementById('grade-badge').textContent = demoResult.grade;
+      document.getElementById('feedback-text').textContent = demoResult.feedback;
+
+      // Render questions
+      const questionsList = document.getElementById('questions-list');
+      questionsList.innerHTML = demoResult.questions.map(q => {
+        const statusHtml = q.status === 'correct'
+          ? `<span class="correct">✓ Correct</span>`
+          : `<span class="mistake">✗ ${q.mistake}</span>`;
+        return `
+          <div class="question-item">
+            <div class="question-header">
+              <span class="question-label">${q.q}</span>
+              <span class="question-marks">${q.obtained} / ${q.marks}</span>
+            </div>
+            <div style="font-size:0.9rem; color:#555; margin-bottom:4px;">${q.text}</div>
+            ${statusHtml}
+          </div>
+        `;
+      }).join('');
+
+      btn.textContent = originalText;
+      btn.disabled = false;
+
+      showPage('page-result');
+    }, 1800);
+  });
+
+  // Download report card (demo)
+  function downloadReport() {
+    const content = `
+AI COPY CHECKER - REPORT CARD
+==============================
+
+Student: ${demoResult.student}
+Roll No: ${demoResult.roll}
+Subject: ${demoResult.subject}
+
+Total Marks: ${demoResult.total}
+Obtained: ${demoResult.obtained}
+Grade: ${demoResult.grade}
+
+Question-wise Marks:
+${demoResult.questions.map(q => `${q.q}: ${q.obtained} / ${q.marks}`).join('\n')}
+
+Teacher Feedback:
+${demoResult.feedback}
+
+Generated by AI Copy Checker
+    `;
+
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Report_${demoResult.student.replace(/\s+/g, '_')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // Initialize
+  showPage('page-home');
+</script>
+
+</body>
+</html>
