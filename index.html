@@ -3,8 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Poular Grooming Spot — Management System</title>
+<title>Poular Grooming Spot — School Management System</title>
+<meta name="description" content="Poular Grooming Spot management portal: students, staff, attendance, fees, exams and notices in one sharp dashboard with role-based logins for admins and staff.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://codeaibc.commandercity.org/poular-grooming-spot/">
+<!-- Open Graph / Twitter -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Poular Grooming Spot — School Management System">
+<meta property="og:description" content="Students, staff, attendance, fees, exams and notices — one sharp dashboard.">
+<meta property="og:url" content="https://codeaibc.commandercity.org/poular-grooming-spot/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Poular Grooming Spot — School Management System">
+<meta name="twitter:description" content="Students, staff, attendance, fees, exams and notices — one sharp dashboard.">
+<meta name="theme-color" content="#1d4ed8">
+<!-- Structured data -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Poular Grooming Spot — Management System","url":"https://codeaibc.commandercity.org/poular-grooming-spot/","description":"School management portal for students, staff, attendance, fees, exams and notices."}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,7 +31,7 @@
 <div id="login-screen" class="auth-wrap">
   <div class="auth-shell">
 
-    <!-- Left: website-style brand hero -->
+    <!-- Left: brand hero -->
     <aside class="auth-hero" aria-hidden="true">
       <div class="hero-brand">
         <span class="brand-mark">PG</span>
@@ -44,14 +61,27 @@
           <p class="form-sub">Sign in to your management account.</p>
           <div class="field">
             <label for="login-email">Email address</label>
-            <input type="email" id="login-email" placeholder="you@school.com" autocomplete="username" required>
+            <input type="email" id="login-email" placeholder="you@school.com" autocomplete="username" aria-describedby="login-error" required>
+            <p class="field-err" data-err-for="login-email" aria-live="polite" hidden></p>
           </div>
           <div class="field">
-            <label for="login-password">Password</label>
-            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required>
+            <div class="label-row">
+              <label for="login-password">Password</label>
+              <button type="button" id="forgot-link" class="link-btn">Forgot password?</button>
+            </div>
+            <div class="pw-wrap">
+              <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" aria-describedby="login-error" required>
+              <button type="button" class="pw-toggle" data-toggle="login-password" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p class="field-err" data-err-for="login-password" aria-live="polite" hidden></p>
           </div>
-          <p id="login-error" class="form-error" hidden></p>
-          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          <label class="check-row"><input type="checkbox" id="remember-me"> Remember me</label>
+          <p id="login-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit">
+            <span class="btn-label">Sign in</span>
+          </button>
           <div class="demo-box">
             <strong>Demo accounts</strong>
             <span>Super Admin — super@school.com / super123</span>
@@ -63,15 +93,45 @@
         <form id="staff-register-form" hidden novalidate>
           <h2 class="form-title">Join the team</h2>
           <p class="form-sub">New staff accounts are activated after admin approval.</p>
-          <div class="field"><label for="reg-name">Full name</label><input id="reg-name" placeholder="e.g. Ali Raza" required></div>
-          <div class="field"><label for="reg-email">Email address</label><input type="email" id="reg-email" placeholder="you@school.com" required></div>
-          <div class="field"><label for="reg-phone">Phone number</label><input id="reg-phone" placeholder="03xx-xxxxxxx" required></div>
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" placeholder="e.g. Ali Raza" autocomplete="name" aria-describedby="reg-error" required>
+            <p class="field-err" data-err-for="reg-name" aria-live="polite" hidden></p>
+          </div>
+          <div class="field">
+            <label for="reg-email">Email address</label>
+            <input type="email" id="reg-email" placeholder="you@school.com" autocomplete="email" aria-describedby="reg-error" required>
+            <p class="field-err" data-err-for="reg-email" aria-live="polite" hidden></p>
+          </div>
+          <div class="field">
+            <label for="reg-phone">Phone number</label>
+            <input id="reg-phone" placeholder="03xx-xxxxxxx" autocomplete="tel" required>
+          </div>
           <div class="field"><label for="reg-role">Role</label>
             <select id="reg-role"><option value="teacher">Teacher</option><option value="accountant">Accountant</option><option value="clerk">Clerk</option></select>
           </div>
-          <div class="field"><label for="reg-password">Password (min 6 characters)</label><input type="password" id="reg-password" placeholder="••••••••" minlength="6" required></div>
-          <p id="reg-error" class="form-error" hidden></p>
-          <button type="submit" class="btn btn-primary btn-block">Create staff account</button>
+          <div class="field">
+            <label for="reg-password">Password (min 6 characters)</label>
+            <div class="pw-wrap">
+              <input type="password" id="reg-password" placeholder="••••••••" minlength="6" autocomplete="new-password" aria-describedby="pw-meter reg-error" required>
+              <button type="button" class="pw-toggle" data-toggle="reg-password" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div id="pw-meter" class="pw-meter" aria-live="polite">
+              <div class="pw-bars"><span></span><span></span><span></span><span></span></div>
+              <span class="pw-label"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reg-confirm">Confirm password</label>
+            <input type="password" id="reg-confirm" placeholder="••••••••" autocomplete="new-password" aria-describedby="reg-error" required>
+            <p class="field-err" data-err-for="reg-confirm" aria-live="polite" hidden></p>
+          </div>
+          <p id="reg-error" class="form-error" role="alert" aria-live="assertive" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="reg-submit">
+            <span class="btn-label">Create staff account</span>
+          </button>
           <p class="form-sub small">Already approved? Switch to <b>Sign in</b> above.</p>
         </form>
       </div>
@@ -237,6 +297,13 @@
     <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button>
     <button class="btn btn-primary" id="notice-save">Post</button></div>
   </form>
+</dialog>
+
+<!-- Forgot password info dialog (no reset endpoint exists in app.py, so this guides the user) -->
+<dialog id="forgot-dialog" class="dlg">
+  <h3>Reset your password</h3>
+  <p>Password resets are handled by your school administrator. Contact the admin office with your registered email, and they will issue you a new temporary password from the <b>Staff</b> module.</p>
+  <div class="dlg-actions"><button type="button" class="btn btn-primary" data-close>Got it</button></div>
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>

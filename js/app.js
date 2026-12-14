@@ -1,7 +1,9 @@
-/* Excel School MS — static demo. Data lives in localStorage of THIS browser only. */
+/* Poular Grooming Spot MS — static demo. Data lives in localStorage of THIS browser only.
+   Auth tries the Flask backend (/api/login, /api/register) first and falls back to
+   localStorage when the API is unreachable (static preview). */
 "use strict";
 
-const KEY = "esms_data_v1";
+const KEY = "pgs_data_v1";
 const DEFAULT_DATA = {
   users: [
     { id: 1, name: "Super Admin", email: "super@school.com", pass: "super123", role: "super_admin", status: "active" },
@@ -44,43 +46,169 @@ function toast(msg) {
 }
 function showErr(sel, msg) { const e = $(sel); e.textContent = msg; e.hidden = false; }
 
-/* ---------- auth ---------- */
-$("#show-register").addEventListener("click", () => {
-  $("#login-form").hidden = true; $("#staff-register-form").hidden = false;
-});
-$("#show-login").addEventListener("click", () => {
-  $("#staff-register-form").hidden = true; $("#login-form").hidden = false;
+/* ---------- inline field validation helpers ---------- */
+function setFieldErr(inputSel, msg) {
+  const input = $(inputSel);
+  const err = document.querySelector(`[data-err-for="${input.id}"]`);
+  if (err) { err.textContent = msg; err.hidden = !msg; }
+  input.classList.toggle("invalid", !!msg);
+  input.classList.toggle("valid", !msg && input.value.trim() !== "");
+  input.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+function clearFieldErrs(form) {
+  form.querySelectorAll(".field-err").forEach(e => { e.hidden = true; e.textContent = ""; });
+  form.querySelectorAll("input").forEach(i => i.classList.remove("invalid", "valid"));
+}
+const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+/* ---------- password show/hide toggles ---------- */
+document.querySelectorAll(".pw-toggle").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const input = $("#" + btn.dataset.toggle);
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-pressed", show);
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    input.focus();
+  });
 });
 
-$("#login-form").addEventListener("submit", (e) => {
+/* ---------- password strength meter ---------- */
+function pwStrength(pw) {
+  let s = 0;
+  if (pw.length >= 6) s++;
+  if (pw.length >= 10) s++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+  if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) s++;
+  return Math.max(1, s); // 1..4 (non-empty input always shows at least weak)
+}
+$("#reg-password").addEventListener("input", (e) => {
+  const meter = $("#pw-meter"), pw = e.target.value;
+  if (!pw) { meter.className = "pw-meter"; meter.querySelector(".pw-label").textContent = ""; return; }
+  const s = pwStrength(pw);
+  meter.className = "pw-meter s" + s;
+  meter.querySelector(".pw-label").textContent = ["Weak", "Weak", "Medium", "Good", "Strong"][s];
+});
+
+/* ---------- auth tabs ---------- */
+function setTab(login) {
+  $("#login-form").hidden = !login;
+  $("#staff-register-form").hidden = login;
+  $("#show-login").classList.toggle("active", login);
+  $("#show-register").classList.toggle("active", !login);
+  $("#show-login").setAttribute("aria-selected", login);
+  $("#show-register").setAttribute("aria-selected", !login);
+}
+$("#show-register").addEventListener("click", () => setTab(false));
+$("#show-login").addEventListener("click", () => setTab(true));
+
+/* ---------- button loading state helper ---------- */
+function setLoading(btn, on, label) {
+  btn.classList.toggle("loading", on);
+  btn.disabled = on;
+  btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span class="btn-label">${label}</span>`;
+}
+
+/* ---------- forgot password (info dialog — no reset endpoint exists) ---------- */
+$("#forgot-link").addEventListener("click", () => $("#forgot-dialog").showModal());
+
+/* ---------- login ---------- */
+$("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  clearFieldErrs(e.target);
   const email = $("#login-email").value.trim().toLowerCase();
   const pass = $("#login-password").value;
-  const u = db.users.find(u => u.email.toLowerCase() === email && u.pass === pass);
-  if (!u) return showErr("#login-error", "Invalid email or password.");
-  if (u.status !== "active") return showErr("#login-error", "Account pending admin approval.");
+  let bad = false;
+  if (!email) { setFieldErr("#login-email", "Email is required."); bad = true; }
+  else if (!emailOk(email)) { setFieldErr("#login-email", "Enter a valid email address."); bad = true; }
+  if (!pass) { setFieldErr("#login-password", "Password is required."); bad = true; }
+  if (bad) return;
+
+  const btn = $("#login-submit");
+  setLoading(btn, true, "Signing in…");
   $("#login-error").hidden = true;
-  startSession(u);
+
+  // Try the real backend first; fall back to the localStorage demo.
+  let user = null, serverErr = null;
+  try {
+    const res = await fetch("api/login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: pass })
+    });
+    const json = await res.json();
+    if (res.ok) user = { id: json.data.id, name: json.data.name, role: json.data.role, status: "active" };
+    else serverErr = json.error?.message || "Login failed.";
+  } catch { /* API unreachable — static preview mode */ }
+
+  if (!user && !serverErr) {
+    const u = db.users.find(u => u.email.toLowerCase() === email && u.pass === pass);
+    if (!u) serverErr = "Invalid email or password.";
+    else if (u.status !== "active") serverErr = "Account pending admin approval.";
+    else user = u;
+  }
+
+  setLoading(btn, false, "Sign in");
+  if (serverErr) return showErr("#login-error", serverErr);
+  if ($("#remember-me").checked) localStorage.setItem("pgs_remember", email);
+  else localStorage.removeItem("pgs_remember");
+  startSession(user);
 });
 
-$("#staff-register-form").addEventListener("submit", (e) => {
+/* ---------- staff registration ---------- */
+$("#staff-register-form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  clearFieldErrs(e.target);
+  const name = $("#reg-name").value.trim();
   const email = $("#reg-email").value.trim().toLowerCase();
-  if (db.users.some(u => u.email.toLowerCase() === email))
-    return showErr("#reg-error", "This email is already registered.");
-  if ($("#reg-password").value.length < 6)
-    return showErr("#reg-error", "Password must be at least 6 characters.");
-  db.users.push({ id: uid(), name: $("#reg-name").value.trim(), email,
-    pass: $("#reg-password").value, role: $("#reg-role").value, status: "pending" });
-  save(); e.target.reset(); $("#staff-register-form").hidden = true; $("#login-form").hidden = false;
+  const pass = $("#reg-password").value;
+  const confirm = $("#reg-confirm").value;
+  let bad = false;
+  if (!name) { setFieldErr("#reg-name", "Full name is required."); bad = true; }
+  if (!email) { setFieldErr("#reg-email", "Email is required."); bad = true; }
+  else if (!emailOk(email)) { setFieldErr("#reg-email", "Enter a valid email address."); bad = true; }
+  if (pass.length < 6) { setFieldErr("#reg-password", "Password must be at least 6 characters."); bad = true; }
+  if (confirm !== pass) { setFieldErr("#reg-confirm", "Passwords do not match."); bad = true; }
+  if (bad) return;
+
+  const btn = $("#reg-submit");
+  setLoading(btn, true, "Creating account…");
+  $("#reg-error").hidden = true;
+
+  let ok = false, serverErr = null;
+  try {
+    const res = await fetch("api/register", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password: pass, phone: $("#reg-phone").value.trim(), role: $("#reg-role").value })
+    });
+    const json = await res.json();
+    if (res.ok) ok = true; else serverErr = json.error?.message || "Registration failed.";
+  } catch { /* API unreachable — static preview mode */ }
+
+  if (!ok && !serverErr) {
+    if (db.users.some(u => u.email.toLowerCase() === email)) serverErr = "This email is already registered.";
+    else {
+      db.users.push({ id: uid(), name, email, pass, role: $("#reg-role").value, status: "pending" });
+      save(); ok = true;
+    }
+  }
+
+  setLoading(btn, false, "Create staff account");
+  if (serverErr) return showErr("#reg-error", serverErr);
+  e.target.reset();
+  $("#pw-meter").className = "pw-meter"; $("#pw-meter").querySelector(".pw-label").textContent = "";
+  setTab(true);
   toast("Registration submitted — waiting for admin approval.");
 });
+
+/* prefill remembered email */
+try { const r = localStorage.getItem("pgs_remember"); if (r) { $("#login-email").value = r; $("#remember-me").checked = true; } } catch {}
 
 function startSession(u) {
   session = { userId: u.id, role: u.role, name: u.name };
   $("#login-screen").hidden = true; $("#app").hidden = false;
   $("#whoami").textContent = `${u.name} · ${u.role.replace("_", " ")}`;
   buildNav(); go("dashboard");
+  toast(`Welcome back, ${u.name}!`);
 }
 $("#logout-btn").addEventListener("click", () => {
   session = null; $("#app").hidden = true; $("#login-screen").hidden = false;

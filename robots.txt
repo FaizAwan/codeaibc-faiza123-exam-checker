@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://codeaibc.commandercity.org/poular-grooming-spot/sitemap.xml
