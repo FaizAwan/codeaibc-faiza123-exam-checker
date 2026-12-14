@@ -10,49 +10,73 @@
 </head>
 <body>
 
-<!-- ============ LOGIN SCREEN ============ -->
-<div id="login-screen" class="login-wrap">
-  <div class="login-card">
-    <div class="brand">
-      <span class="brand-mark">PG</span>
-      <div><h1>Poular Grooming Spot</h1><p>Management System Portal</p></div>
-    </div>
+<!-- ============ LOGIN / SIGNUP SCREEN ============ -->
+<div id="login-screen" class="auth-wrap">
+  <div class="auth-shell">
 
-    <!-- Login form -->
-    <form id="login-form" novalidate>
-      <h2>Sign in</h2>
-      <div class="field">
-        <label for="login-email">Email</label>
-        <input type="email" id="login-email" autocomplete="username" required>
+    <!-- Left: website-style brand hero -->
+    <aside class="auth-hero" aria-hidden="true">
+      <div class="hero-brand">
+        <span class="brand-mark">PG</span>
+        <div><h1>Poular Grooming Spot</h1><p>Management System Portal</p></div>
       </div>
-      <div class="field">
-        <label for="login-password">Password</label>
-        <input type="password" id="login-password" autocomplete="current-password" required>
-      </div>
-      <p id="login-error" class="form-error" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
-      <p class="hint">Demo accounts — Super Admin: <b>super@school.com / super123</b> · Admin: <b>admin@school.com / admin123</b></p>
-    </form>
+      <h2 class="hero-title">Run your school<br>from one sharp dashboard.</h2>
+      <p class="hero-text">Students, staff, attendance, fees, exams and notices — all in one place, with separate access for admins and staff.</p>
+      <ul class="hero-points">
+        <li><span class="dot"></span>Role-based logins — Super Admin, Admin &amp; Staff</li>
+        <li><span class="dot"></span>Staff self-registration with admin approval</li>
+        <li><span class="dot"></span>Live KPIs for fees, students and notices</li>
+      </ul>
+      <p class="hero-foot">© Poular Grooming Spot · Management System</p>
+    </aside>
 
-    <!-- Staff registration form -->
-    <form id="staff-register-form" hidden novalidate>
-      <h2>Staff Registration</h2>
-      <p class="hint">New staff accounts need admin approval before activation.</p>
-      <div class="field"><label for="reg-name">Full name</label><input id="reg-name" required></div>
-      <div class="field"><label for="reg-email">Email</label><input type="email" id="reg-email" required></div>
-      <div class="field"><label for="reg-phone">Phone</label><input id="reg-phone" required></div>
-      <div class="field"><label for="reg-role">Role</label>
-        <select id="reg-role"><option value="teacher">Teacher</option><option value="accountant">Accountant</option><option value="clerk">Clerk</option></select>
-      </div>
-      <div class="field"><label for="reg-password">Password (min 6 chars)</label><input type="password" id="reg-password" minlength="6" required></div>
-      <p id="reg-error" class="form-error" hidden></p>
-      <button type="submit" class="btn btn-primary btn-block">Register</button>
-    </form>
+    <!-- Right: forms -->
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button id="show-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="show-register" class="auth-tab" type="button" role="tab" aria-selected="false">Staff Registration</button>
+        </div>
 
-    <div class="login-switch">
-      <button id="show-login" class="link-btn" type="button">Have an account? Sign in</button>
-      <button id="show-register" class="link-btn" type="button">New staff? Register here</button>
-    </div>
+        <!-- Login form -->
+        <form id="login-form" novalidate>
+          <h2 class="form-title">Welcome back</h2>
+          <p class="form-sub">Sign in to your management account.</p>
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input type="email" id="login-email" placeholder="you@school.com" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+          <p id="login-error" class="form-error" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          <div class="demo-box">
+            <strong>Demo accounts</strong>
+            <span>Super Admin — super@school.com / super123</span>
+            <span>Admin — admin@school.com / admin123</span>
+          </div>
+        </form>
+
+        <!-- Staff registration form -->
+        <form id="staff-register-form" hidden novalidate>
+          <h2 class="form-title">Join the team</h2>
+          <p class="form-sub">New staff accounts are activated after admin approval.</p>
+          <div class="field"><label for="reg-name">Full name</label><input id="reg-name" placeholder="e.g. Ali Raza" required></div>
+          <div class="field"><label for="reg-email">Email address</label><input type="email" id="reg-email" placeholder="you@school.com" required></div>
+          <div class="field"><label for="reg-phone">Phone number</label><input id="reg-phone" placeholder="03xx-xxxxxxx" required></div>
+          <div class="field"><label for="reg-role">Role</label>
+            <select id="reg-role"><option value="teacher">Teacher</option><option value="accountant">Accountant</option><option value="clerk">Clerk</option></select>
+          </div>
+          <div class="field"><label for="reg-password">Password (min 6 characters)</label><input type="password" id="reg-password" placeholder="••••••••" minlength="6" required></div>
+          <p id="reg-error" class="form-error" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Create staff account</button>
+          <p class="form-sub small">Already approved? Switch to <b>Sign in</b> above.</p>
+        </form>
+      </div>
+    </main>
+
   </div>
 </div>
 
