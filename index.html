@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Poular Grooming Spot — School Management System">
 <meta name="twitter:description" content="Students, staff, attendance, fees, exams and notices — one sharp dashboard.">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#ff2d92">
 <!-- Structured data -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"Poular Grooming Spot — Management System","url":"https://codeaibc.commandercity.org/poular-grooming-spot/","description":"School management portal for students, staff, attendance, fees, exams and notices."}
@@ -31,7 +31,7 @@
 <div id="login-screen" class="auth-wrap">
   <div class="auth-shell">
 
-    <!-- Left: brand hero -->
+    <!-- Left: brand hero with cosmetics artwork -->
     <aside class="auth-hero" aria-hidden="true">
       <div class="hero-brand">
         <span class="brand-mark">PG</span>
@@ -44,6 +44,37 @@
         <li><span class="dot"></span>Staff self-registration with admin approval</li>
         <li><span class="dot"></span>Live KPIs for fees, students and notices</li>
       </ul>
+
+      <!-- Decorative cosmetics illustration (inline SVG — replace with brand photography anytime) -->
+      <svg class="hero-art" viewBox="0 0 260 120" role="img" aria-label="Cosmetics illustration: lipstick, spray bottle and grooming scissors">
+        <defs>
+          <linearGradient id="pk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff5cb3"/><stop offset="1" stop-color="#ff2d92"/>
+          </linearGradient>
+        </defs>
+        <!-- lipstick -->
+        <g transform="translate(30,30)">
+          <rect x="14" y="46" width="22" height="34" rx="3" fill="#1c1c24" stroke="#3a3a46"/>
+          <rect x="17" y="30" width="16" height="18" rx="2" fill="url(#pk)"/>
+          <path d="M17 30 L25 18 L33 30 Z" fill="url(#pk)"/>
+        </g>
+        <!-- spray bottle -->
+        <g transform="translate(100,22)">
+          <rect x="12" y="0" width="14" height="12" rx="2" fill="#e5e7ef"/>
+          <rect x="26" y="2" width="16" height="5" rx="2" fill="#e5e7ef"/>
+          <rect x="8" y="14" width="24" height="12" rx="2" fill="url(#pk)"/>
+          <rect x="4" y="28" width="32" height="58" rx="8" fill="#15151b" stroke="#3a3a46"/>
+          <rect x="10" y="44" width="20" height="26" rx="3" fill="none" stroke="url(#pk)" stroke-width="2"/>
+        </g>
+        <!-- scissors -->
+        <g transform="translate(180,34)">
+          <circle cx="8" cy="66" r="9" fill="none" stroke="#e5e7ef" stroke-width="4"/>
+          <circle cx="40" cy="66" r="9" fill="none" stroke="#e5e7ef" stroke-width="4"/>
+          <path d="M12 58 L34 6 M36 58 L14 6" stroke="url(#pk)" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <ellipse cx="130" cy="112" rx="110" ry="6" fill="#ff2d92" opacity=".18"/>
+      </svg>
+
       <p class="hero-foot">© Poular Grooming Spot · Management System</p>
     </aside>
 
