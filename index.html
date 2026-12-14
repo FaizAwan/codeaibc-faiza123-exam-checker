@@ -1,1 +1,221 @@
-...
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel School Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <span class="brand-mark">ES</span>
+      <div><h1>Excel School MS</h1><p>Management System Portal</p></div>
+    </div>
+
+    <!-- Login form -->
+    <form id="login-form" novalidate>
+      <h2>Sign in</h2>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </div>
+      <p id="login-error" class="form-error" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      <p class="hint">Demo accounts — Super Admin: <b>super@school.com / super123</b> · Admin: <b>admin@school.com / admin123</b></p>
+    </form>
+
+    <!-- Staff registration form -->
+    <form id="staff-register-form" hidden novalidate>
+      <h2>Staff Registration</h2>
+      <p class="hint">New staff accounts need admin approval before activation.</p>
+      <div class="field"><label for="reg-name">Full name</label><input id="reg-name" required></div>
+      <div class="field"><label for="reg-email">Email</label><input type="email" id="reg-email" required></div>
+      <div class="field"><label for="reg-phone">Phone</label><input id="reg-phone" required></div>
+      <div class="field"><label for="reg-role">Role</label>
+        <select id="reg-role"><option value="teacher">Teacher</option><option value="accountant">Accountant</option><option value="clerk">Clerk</option></select>
+      </div>
+      <div class="field"><label for="reg-password">Password (min 6 chars)</label><input type="password" id="reg-password" minlength="6" required></div>
+      <p id="reg-error" class="form-error" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block">Register</button>
+    </form>
+
+    <div class="login-switch">
+      <button id="show-login" class="link-btn" type="button">Have an account? Sign in</button>
+      <button id="show-register" class="link-btn" type="button">New staff? Register here</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" hidden>
+  <header class="topbar">
+    <button id="menu-btn" class="icon-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+    <span class="brand-mark small">ES</span>
+    <strong>Excel School MS</strong>
+    <span class="spacer"></span>
+    <span id="whoami" class="whoami"></span>
+    <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+  </header>
+
+  <div class="shell">
+    <nav id="sidebar" class="sidebar" aria-label="Main navigation">
+      <ul id="nav-list"></ul>
+    </nav>
+    <div id="backdrop" class="backdrop" hidden></div>
+
+    <main id="main" class="main">
+      <!-- Dashboard -->
+      <section data-page="dashboard">
+        <h2>Dashboard</h2>
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="card"><h3>Recent notices</h3><ul id="dash-notices" class="list"></ul></div>
+      </section>
+
+      <!-- Students -->
+      <section data-page="students" hidden>
+        <div class="row-head"><h2>Students</h2>
+          <button class="btn btn-primary" data-open="student-dialog">+ Add student</button></div>
+        <input id="student-search" class="search" type="search" placeholder="Search students…" aria-label="Search students">
+        <div class="table-wrap"><table id="students-table"><thead><tr>
+          <th>Name</th><th>Class</th><th>Roll #</th><th>Guardian</th><th>Phone</th><th></th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <!-- Staff / Teachers -->
+      <section data-page="staff" hidden>
+        <div class="row-head"><h2>Staff &amp; Teachers</h2>
+          <button class="btn btn-primary" data-open="staff-dialog">+ Add staff</button></div>
+        <p class="hint" id="staff-note"></p>
+        <div class="table-wrap"><table id="staff-table"><thead><tr>
+          <th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th><th></th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <!-- Attendance -->
+      <section data-page="attendance" hidden>
+        <h2>Attendance</h2>
+        <div class="filters">
+          <label>Class <select id="att-class"></select></label>
+          <label>Date <input type="date" id="att-date"></label>
+          <button id="att-load" class="btn btn-primary">Load students</button>
+        </div>
+        <form id="att-form" hidden>
+          <div class="table-wrap"><table id="att-table"><thead><tr><th>Student</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+          <button class="btn btn-primary" type="submit">Save attendance</button>
+        </form>
+        <p id="att-msg" class="ok-msg" hidden></p>
+      </section>
+
+      <!-- Fees -->
+      <section data-page="fees" hidden>
+        <div class="row-head"><h2>Fees</h2>
+          <button class="btn btn-primary" data-open="fee-dialog">+ Record payment</button></div>
+        <div class="table-wrap"><table id="fees-table"><thead><tr>
+          <th>Student</th><th>Month</th><th>Amount (PKR)</th><th>Status</th><th>Paid on</th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <!-- Exams -->
+      <section data-page="exams" hidden>
+        <div class="row-head"><h2>Exams &amp; Results</h2>
+          <button class="btn btn-primary" data-open="result-dialog">+ Add result</button></div>
+        <div class="table-wrap"><table id="exams-table"><thead><tr>
+          <th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th><th>Total</th><th>Grade</th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <!-- Notices -->
+      <section data-page="notices" hidden>
+        <div class="row-head"><h2>Notices</h2>
+          <button class="btn btn-primary" data-open="notice-dialog">+ Post notice</button></div>
+        <ul id="notices-list" class="list cards"></ul>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ============ DIALOGS ============ -->
+<dialog id="student-dialog" class="dlg">
+  <form id="student-form" method="dialog">
+    <h3>Add student</h3>
+    <div class="field"><label for="st-name">Name</label><input id="st-name" required></div>
+    <div class="field"><label for="st-class">Class</label><select id="st-class"></select></div>
+    <div class="field"><label for="st-roll">Roll #</label><input id="st-roll" required></div>
+    <div class="field"><label for="st-guardian">Guardian name</label><input id="st-guardian" required></div>
+    <div class="field"><label for="st-phone">Guardian phone</label><input id="st-phone" required></div>
+    <p class="form-error" data-err hidden></p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+    <button class="btn btn-primary" id="student-save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="staff-dialog" class="dlg">
+  <form id="staff-form" method="dialog">
+    <h3>Add staff member</h3>
+    <div class="field"><label for="sf-name">Name</label><input id="sf-name" required></div>
+    <div class="field"><label for="sf-email">Email</label><input type="email" id="sf-email" required></div>
+    <div class="field"><label for="sf-role">Role</label><select id="sf-role">
+      <option value="teacher">Teacher</option><option value="accountant">Accountant</option>
+      <option value="clerk">Clerk</option><option value="admin">Admin</option></select></div>
+    <div class="field"><label for="sf-phone">Phone</label><input id="sf-phone" required></div>
+    <div class="field"><label for="sf-pass">Temporary password</label><input type="password" id="sf-pass" minlength="6" required></div>
+    <p class="form-error" data-err hidden></p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+    <button class="btn btn-primary" id="staff-save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="fee-dialog" class="dlg">
+  <form id="fee-form" method="dialog">
+    <h3>Record fee payment</h3>
+    <div class="field"><label for="fee-student">Student</label><select id="fee-student"></select></div>
+    <div class="field"><label for="fee-month">Month</label><input type="month" id="fee-month" required></div>
+    <div class="field"><label for="fee-amount">Amount</label><input type="number" id="fee-amount" min="1" required></div>
+    <p class="form-error" data-err hidden></p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+    <button class="btn btn-primary" id="fee-save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="result-dialog" class="dlg">
+  <form id="result-form" method="dialog">
+    <h3>Add exam result</h3>
+    <div class="field"><label for="res-student">Student</label><select id="res-student"></select></div>
+    <div class="field"><label for="res-exam">Exam</label><select id="res-exam"><option>Mid Term</option><option>Final Term</option><option>Monthly Test</option></select></div>
+    <div class="field"><label for="res-subject">Subject</label><select id="res-subject">
+      <option>English</option><option>Mathematics</option><option>Urdu</option><option>Science</option>
+      <option>Biology</option><option>Physics</option><option>Chemistry</option><option>Islamiat</option>
+      <option>Computer</option><option>Social Studies</option></select></div>
+    <div class="field"><label for="res-marks">Marks obtained</label><input type="number" id="res-marks" min="0" max="100" required></div>
+    <div class="field"><label for="res-total">Total marks</label><input type="number" id="res-total" min="1" value="100" required></div>
+    <p class="form-error" data-err hidden></p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+    <button class="btn btn-primary" id="result-save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="notice-dialog" class="dlg">
+  <form id="notice-form" method="dialog">
+    <h3>Post notice</h3>
+    <div class="field"><label for="nt-title">Title</label><input id="nt-title" required></div>
+    <div class="field"><label for="nt-body">Message</label><textarea id="nt-body" rows="4" required></textarea></div>
+    <p class="form-error" data-err hidden></p>
+    <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-close>Cancel</button>
+    <button class="btn btn-primary" id="notice-save">Post</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="js/app.js"></script>
+</body>
+</html>
